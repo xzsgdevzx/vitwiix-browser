@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Vitwiix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <!-- 🔥 PWA: манифест и мета-теги -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#a855f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vitwiix">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #a855f7; --accent-rgb: 168, 85, 247;
+      --accent-2: #06b6d4; --accent-2-rgb: 6, 182, 212;
+      --accent-light: #d8b4fe; --accent-lighter: #e9d5ff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100vh; height: 100dvh; overflow: hidden; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: radial-gradient(circle at 10% 0%, #1a1025 0%, #0a0a0a 40%, #050505 100%);
+      color: #f1f5f9; display: flex; flex-direction: column; overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .loading-bar {
+      position: absolute; top: 0; left: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
+      background-size: 200% 100%; width: 0%; transition: width 0.3s ease; z-index: 1000;
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8), 0 0 20px rgba(var(--accent-2-rgb), 0.4);
+    }
+    .loading-bar.active { animation: loading 1.5s ease-in-out infinite, gradientMove 2s linear infinite; }
+    @keyframes loading { 0% { width: 0%; left: 0; } 50% { width: 60%; left: 20%; } 100% { width: 0%; left: 100%; } }
+    @keyframes gradientMove { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    .title-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(10, 10, 12, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      padding: 0 12px; -webkit-app-region: drag; height: 36px; border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      padding-top: env(safe-area-inset-top);
+    }
+    .title-bar-left { display: flex; align-items: center; gap: 8px; }
+    .app-title {
+      font-size: 12px; font-weight: 600;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.5px;
+    }
+    .insider-badge {
+      display: none; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 8px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1a1025; letter-spacing: 0.3px;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+    }
+    .insider-badge.active { display: inline-block; animation: insiderPulse 2s ease-in-out infinite; }
+    @keyframes insiderPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.4); }
+      50% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.8); }
+    }
+    .window-controls { display: flex; gap: 2px; -webkit-app-region: no-drag; }
+    .window-btn {
+      width: 36px; height: 24px; background: transparent; border: none; color: #64748b; font-size: 14px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: all 0.2s;
+    }
+    .window-btn:hover { background: rgba(255,255,255,0.05); color: #f1f5f9; }
+    .window-btn.close:hover { background: #ef4444; color: white; }
+    .tab-bar {
+      display: flex; align-items: flex-end; background: rgba(15, 15, 20, 0.4);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 8px 12px 0 12px;
+      gap: 4px; -webkit-app-region: drag; min-height: 44px; border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      overflow-x: auto;
+    }
+    .tab {
+      display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: none; border-radius: 10px 10px 0 0; cursor: pointer; max-width: 220px; min-width: 120px;
+      font-size: 13px; color: #94a3b8; -webkit-app-region: no-drag; transition: background 0.2s ease, opacity 0.2s;
+      user-select: none; flex-shrink: 0;
+    }
+    .tab:hover { background: rgba(255, 255, 255, 0.06); color: #f1f5f9; }
+    .tab.active {
+      background: rgba(var(--accent-rgb), 0.08); color: #f1f5f9;
+      border-color: rgba(var(--accent-rgb), 0.2); box-shadow: 0 -4px 15px rgba(var(--accent-rgb), 0.1);
+    }
+    .tab.pinned { min-width: 0; width: 38px; max-width: 38px; padding: 9px 0; justify-content: center; gap: 0; }
+    .tab.dragging { opacity: 0.4; }
+    .tab.drop-before { border-left: 2px solid var(--accent); }
+    .tab.drop-after { border-right: 2px solid var(--accent); }
+    .tab-favicon { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+    .pin-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex-shrink: 0; }
+    .tab-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tab-close {
+      width: 18px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; opacity: 0.4; transition: all 0.2s; flex-shrink: 0;
+    }
+    .tab-close:hover { background: rgba(239, 68, 68, 0.2); color: #ef4444; opacity: 1; }
+    .new-tab-btn {
+      width: 32px; height: 32px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+      color: #94a3b8; font-size: 18px; cursor: pointer; border-radius: 8px; -webkit-app-region: no-drag; transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .new-tab-btn:hover { background: rgba(var(--accent-rgb), 0.15); border-color: rgba(var(--accent-rgb), 0.3); color: var(--accent); }
+    .nav-bar {
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+      background: rgba(10, 10, 15, 0.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03); position: relative; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .nav-btn {
+      width: 34px; height: 34px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 8px; color: #94a3b8; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #f1f5f9; border-color: rgba(255,255,255,0.1); }
+    .nav-btn:active { transform: scale(0.95); }
+    .nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+    .nav-btn.has-badge { position: relative; }
+    .nav-btn .badge {
+      position: absolute; top: 2px; right: 2px; min-width: 14px; height: 14px; background: var(--accent);
+      color: white; font-size: 9px; font-weight: 700; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center; padding: 0 3px;
+    }
+    .url-bar {
+      flex: 1; padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px; color: #f1f5f9; font-size: 14px; outline: none; transition: all 0.3s ease;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+      min-width: 0;
+    }
+    .url-bar:focus {
+      border-color: rgba(var(--accent-rgb), 0.5); background: rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.1), inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .url-bar::placeholder { color: #475569; }
+    .content { flex: 1; position: relative; background: #ffffff; overflow: hidden; }
+    .tab-container { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: none; }
+    .tab-container.active { display: block; }
+    webview, iframe { width: 100%; height: 100%; border: none; background: white; }
+    .iframe-fallback {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; padding: 20px; text-align: center; color: #64748b;
+      background: linear-gradient(135deg, #1a1025 0%, #0a0a0a 100%);
+    }
+    .iframe-fallback h3 { color: #f1f5f9; margin-bottom: 10px; font-size: 18px; }
+    .iframe-fallback p { margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+    .iframe-fallback a {
+      display: inline-block; padding: 12px 24px;
+      background: var(--accent); color: white; text-decoration: none;
+      border-radius: 10px; font-weight: 600;
+    }
+    .new-tab-page {
+      width: 100%; height: 100%; background: radial-gradient(circle at 50% 30%, #1a1025 0%, #0a0a0a 60%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f1f5f9;
+      padding: 20px;
+    }
+    .ntp-logo {
+      font-size: 56px; font-weight: 900; letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--accent-lighter) 0%, var(--accent) 50%, var(--accent-2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;
+      filter: drop-shadow(0 0 30px rgba(var(--accent-rgb), 0.3));
+    }
+    .ntp-tagline { font-size: 14px; color: #64748b; margin-bottom: 32px; letter-spacing: 1px; text-align: center; }
+    .ntp-search {
+      width: 100%; max-width: 580px; padding: 16px 20px; background: rgba(20, 20, 25, 0.6);
+      backdrop-filter: blur(10px); border: 1px solid rgba(var(--accent-rgb), 0.2); border-radius: 16px;
+      color: #f1f5f9; font-size: 16px; outline: none;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05); transition: all 0.3s ease;
+    }
+    .ntp-search:focus {
+      border-color: rgba(var(--accent-rgb), 0.5);
+      box-shadow: 0 10px 40px rgba(var(--accent-rgb), 0.15), inset 0 1px 0 rgba(255,255,255,0.05); transform: translateY(-2px);
+    }
+    .ntp-search::placeholder { color: #475569; }
+    .shortcuts { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; justify-content: center; }
+    .shortcut {
+      width: 72px; height: 72px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 24px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: #f1f5f9; -webkit-app-region: no-drag; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .shortcut:hover, .shortcut:active {
+      transform: translateY(-4px); background: rgba(var(--accent-rgb), 0.1);
+      border-color: rgba(var(--accent-rgb), 0.3); box-shadow: 0 10px 25px rgba(var(--accent-rgb), 0.2);
+    }
+    .shortcut-label { font-size: 10px; margin-top: 6px; color: #64748b; font-weight: 500; }
+    .dropdown {
+      position: absolute; top: 60px; width: 340px; background: rgba(20, 20, 25, 0.95);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 12px; z-index: 100;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,255,255,0.05); overflow: hidden; max-height: 450px; overflow-y: auto;
+    }
+    .dropdown.bookmarks { right: 12px; }
+    .dropdown.history { left: 12px; }
+    .dropdown.downloads { right: 60px; width: 380px; }
+    .dropdown.shortcuts-help { right: 12px; width: 360px; }
+    .dropdown.menu { right: 12px; width: 280px; }
+    .dropdown-header {
+      padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: 600; color: #f1f5f9;
+      display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);
+    }
+    .dropdown-header button {
+      background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444;
+      padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.2s;
+    }
+    .dropdown-header button:hover { background: #ef4444; color: white; }
+    .dropdown-header button.accent { background: rgba(var(--accent-rgb), 0.15); border-color: rgba(var(--accent-rgb), 0.3); color: var(--accent-light); }
+    .dropdown-header button.accent:hover { background: var(--accent); color: white; }
+    .list-item {
+      padding: 12px 16px; display: flex; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.03);
+      cursor: pointer; font-size: 14px; color: #e2e8f0; transition: background 0.2s;
+    }
+    .list-item:hover { background: rgba(var(--accent-rgb), 0.08); }
+    .list-item-content { flex: 1; overflow: hidden; }
+    .list-item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+    .list-item-url { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+    .list-item-time { font-size: 11px; color: #475569; margin-left: 12px; }
+    .list-item-remove { background: none; border: none; color: #ef4444; font-size: 18px; cursor: pointer; padding: 0 4px; opacity: 0; transition: opacity 0.2s; }
+    .list-item:hover .list-item-remove { opacity: 0.7; }
+    .list-item-remove:hover { opacity: 1 !important; }
+    .download-item { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .download-top { display: flex; align-items: center; gap: 10px; }
+    .download-icon { font-size: 18px; }
+    .download-info { flex: 1; overflow: hidden; }
+    .download-name { font-size: 13px; font-weight: 500; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .download-meta { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .download-actions { display: flex; gap: 4px; }
+    .download-actions button {
+      background: rgba(255,255,255,0.05); border: none; color: #94a3b8; width: 26px; height: 26px;
+      border-radius: 6px; cursor: pointer; font-size: 12px; transition: all 0.2s;
+    }
+    .download-actions button:hover { background: rgba(255,255,255,0.1); color: #f1f5f9; }
+    .download-actions button.cancel:hover { background: rgba(239,68,68,0.2); color: #ef4444; }
+    .progress-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.2s; }
+    .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .shortcut-key {
+      background: rgba(var(--accent-rgb), 0.1); border: 1px solid rgba(var(--accent-rgb), 0.2); padding: 3px 8px;
+      border-radius: 6px; font-family: monospace; font-size: 11px; color: var(--accent-light); font-weight: 600;
+    }
+    .shortcut-desc { font-size: 13px; color: #cbd5e1; }
+    .menu-item {
+      padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px;
+      color: #e2e8f0; transition: all 0.2s; border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .menu-item:hover, .menu-item:active { background: rgba(var(--accent-rgb), 0.08); }
+    .menu-item.insider-item {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.2);
+    }
+    .menu-item-icon { width: 20px; text-align: center; font-size: 16px; }
+    .menu-item-text { flex: 1; }
+    .menu-item-shortcut { font-size: 11px; color: #64748b; background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; }
+    .menu-separator { height: 1px; background: rgba(255,255,255,0.05); margin: 8px 0; }
+    .context-menu {
+      position: fixed; background: rgba(20, 20, 25, 0.98); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 6px 0; min-width: 240px;
+      z-index: 10000; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); display: none;
+    }
+    .context-menu-item {
+      padding: 9px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+      font-size: 13px; color: #e2e8f0; transition: all 0.15s;
+    }
+    .context-menu-item:hover, .context-menu-item:active { background: rgba(var(--accent-rgb), 0.12); }
+    .context-menu-item.disabled { opacity: 0.35; cursor: not-allowed; }
+    .context-menu-item.disabled:hover { background: transparent; }
+    .context-menu-icon { width: 18px; text-align: center; }
+    .context-menu-separator { height: 1px; background: rgba(255,255,255,0.06); margin: 6px 0; }
+    .suggestions {
+      position: fixed; background: rgba(20, 20, 25, 0.98); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; z-index: 9999;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); overflow: hidden; display: none; max-height: 340px; overflow-y: auto;
+    }
+    .suggestion-item {
+      padding: 10px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 0.15s;
+    }
+    .suggestion-item:hover, .suggestion-item.active { background: rgba(var(--accent-rgb), 0.12); }
+    .suggestion-icon { font-size: 14px; opacity: 0.7; }
+    .suggestion-text { flex: 1; overflow: hidden; }
+    .suggestion-title { font-size: 13px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .suggestion-url { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 20000; padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: rgba(20, 20, 25, 0.98); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
+      width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+    }
+    .modal-header {
+      padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex;
+      justify-content: space-between; align-items: center; position: sticky; top: 0;
+      background: rgba(20, 20, 25, 0.98); backdrop-filter: blur(10px);
+    }
+    .modal-title { font-size: 20px; font-weight: 700; }
+    .modal-close {
+      background: rgba(255,255,255,0.05); border: none; color: #94a3b8; width: 32px; height: 32px;
+      border-radius: 8px; cursor: pointer; font-size: 18px; transition: all 0.2s;
+    }
+    .modal-close:hover { background: #ef4444; color: white; }
+    .modal-body { padding: 24px; }
+    .setting-group { margin-bottom: 28px; }
+    .setting-label { font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .setting-desc { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .radio-group { display: flex; flex-direction: column; gap: 8px; }
+    .radio-option {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .radio-option:hover { background: rgba(255,255,255,0.06); }
+    .radio-option.selected { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.1); }
+    .radio-option.locked { opacity: 0.5; cursor: not-allowed; position: relative; }
+    .radio-option.locked::after { content: '🔒'; position: absolute; right: 12px; font-size: 14px; }
+    .radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #475569; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .radio-option.selected .radio-dot { border-color: var(--accent); }
+    .radio-option.selected .radio-dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .radio-text { font-size: 14px; color: #e2e8f0; }
+    .color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .color-swatch { aspect-ratio: 1; border-radius: 12px; cursor: pointer; border: 3px solid transparent; transition: all 0.2s; position: relative; }
+    .color-swatch:hover { transform: scale(1.08); }
+    .color-swatch.selected { border-color: white; box-shadow: 0 0 0 2px var(--accent); }
+    .color-swatch.selected::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+    .color-swatch.locked { opacity: 0.4; cursor: not-allowed; }
+    .color-swatch.locked::before {
+      content: '🔒'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; background: rgba(0,0,0,0.5); border-radius: 9px;
+    }
+    .color-swatch.premium-badge::after {
+      content: '💎'; position: absolute; top: -4px; right: -4px; font-size: 12px;
+      background: #1a1025; border-radius: 50%; padding: 2px;
+    }
+    .text-input {
+      width: 100%; padding: 10px 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; color: #f1f5f9; font-size: 14px; outline: none; transition: all 0.2s;
+    }
+    .text-input:focus { border-color: rgba(var(--accent-rgb), 0.5); }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .btn { padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+    .btn-danger { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger:hover { background: #ef4444; color: white; }
+    .btn-ghost { background: rgba(255,255,255,0.05); color: #e2e8f0; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+    .btn-accent { background: var(--accent); color: white; }
+    .btn-accent:hover { filter: brightness(1.1); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .about-logo {
+      font-size: 48px; font-weight: 900; text-align: center;
+      background: linear-gradient(135deg, var(--accent-lighter), var(--accent), var(--accent-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;
+    }
+    .about-version { text-align: center; color: #64748b; margin-bottom: 24px; }
+    .about-features { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+    .about-feature {
+      padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px; font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 8px;
+    }
+
+    .insider-hero {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 14px; padding: 24px; margin-bottom: 20px; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .insider-title {
+      font-size: 24px; font-weight: 900;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .insider-subtitle { color: #cbd5e1; font-size: 14px; margin-bottom: 16px; }
+    .insider-price {
+      display: inline-block; padding: 8px 20px;
+      background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 12px; color: #fbbf24; font-size: 20px; font-weight: 700;
+    }
+    .insider-features { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+    .insider-feature {
+      display: flex; align-items: center; gap: 10px; padding: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px;
+    }
+    .insider-feature-icon { font-size: 20px; }
+    .insider-feature-text { font-size: 13px; color: #e2e8f0; font-weight: 500; }
+    .insider-payment {
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    }
+    .insider-payment-title {
+      font-size: 13px; color: #94a3b8; text-transform: uppercase;
+      letter-spacing: 0.5px; margin-bottom: 12px; font-weight: 600;
+    }
+    .insider-card-number {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 12px;
+      font-family: 'Courier New', monospace; font-size: 16px; color: #f1f5f9;
+      letter-spacing: 1px; font-weight: 600; gap: 10px;
+    }
+    .copy-btn {
+      background: rgba(var(--accent-rgb), 0.2); border: 1px solid rgba(var(--accent-rgb), 0.4);
+      color: var(--accent-light); padding: 6px 14px; border-radius: 8px;
+      cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: var(--accent); color: white; }
+    .copy-btn.copied { background: #10b981; border-color: #10b981; color: white; }
+    .insider-recipient { display: flex; justify-content: space-between; color: #94a3b8; font-size: 13px; margin-bottom: 8px; }
+    .insider-recipient span:last-child { color: #e2e8f0; font-weight: 500; }
+    .insider-contact {
+      background: rgba(var(--accent-rgb), 0.05); border: 1px solid rgba(var(--accent-rgb), 0.2);
+      border-radius: 12px; padding: 16px; margin-bottom: 20px; text-align: center;
+    }
+    .insider-contact-text { color: #cbd5e1; font-size: 14px; margin-bottom: 12px; }
+    .insider-contact-links { display: flex; flex-direction: column; gap: 10px; }
+    .insider-contact-link {
+      padding: 8px 16px; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+      color: #e2e8f0; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+    }
+    .insider-promo {
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 16px;
+    }
+    .insider-promo-title {
+      font-size: 13px; color: #94a3b8; text-transform: uppercase;
+      letter-spacing: 0.5px; margin-bottom: 10px; font-weight: 600;
+    }
+    .promo-input-row { display: flex; gap: 8px; }
+    .promo-input-row input { flex: 1; min-width: 0; }
+    .promo-input-row button {
+      padding: 10px 20px; background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1a1025; border: none; border-radius: 10px;
+      font-weight: 700; cursor: pointer; transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .insider-active-badge {
+      display: none; text-align: center; padding: 16px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 12px;
+      color: #fbbf24; font-weight: 600;
+    }
+    .insider-active-badge.active { display: block; }
+
+    .theme-editor-modal { max-width: 900px; }
+    .theme-editor-layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .theme-editor-controls { display: flex; flex-direction: column; gap: 16px; }
+    .theme-color-picker { display: flex; flex-direction: column; gap: 8px; }
+    .theme-color-label {
+      font-size: 12px; color: #94a3b8; text-transform: uppercase;
+      letter-spacing: 0.5px; font-weight: 600;
+    }
+    .theme-color-input-row { display: flex; gap: 10px; align-items: center; }
+    .theme-color-picker-input {
+      width: 50px; height: 50px; border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 10px; cursor: pointer; background: transparent; flex-shrink: 0;
+    }
+    .theme-color-picker-input::-webkit-color-swatch-wrapper { padding: 0; }
+    .theme-color-picker-input::-webkit-color-swatch { border: none; border-radius: 8px; }
+    .theme-color-hex-input {
+      flex: 1; padding: 12px 14px; background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+      color: #f1f5f9; font-size: 14px; font-family: 'Courier New', monospace;
+      outline: none; transition: all 0.2s; min-width: 0;
+    }
+    .theme-name-input {
+      width: 100%; padding: 12px 14px; background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+      color: #f1f5f9; font-size: 14px; outline: none; transition: all 0.2s;
+    }
+    .theme-preview {
+      background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 16px; min-height: 300px;
+    }
+    .theme-preview-browser {
+      background: var(--preview-bg, #0a0a0a); border-radius: 8px; overflow: hidden;
+    }
+    .theme-preview-titlebar {
+      background: rgba(10, 10, 12, 0.6); padding: 8px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .theme-preview-title {
+      font-size: 11px; font-weight: 600;
+      background: linear-gradient(90deg, var(--preview-accent, #a855f7), var(--preview-accent2, #06b6d4));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .theme-preview-nav {
+      background: rgba(10, 10, 15, 0.5); padding: 8px 12px;
+      display: flex; gap: 6px; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .theme-preview-btn {
+      width: 28px; height: 28px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.05); border-radius: 6px;
+      color: var(--preview-text, #94a3b8); font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .theme-preview-url {
+      flex: 1; padding: 8px 14px; background: rgba(0,0,0,0.3);
+      border: 1px solid var(--preview-border, rgba(255,255,255,0.08));
+      border-radius: 8px; color: var(--preview-text, #f1f5f9); font-size: 12px;
+      min-width: 0;
+    }
+    .theme-preview-content { padding: 24px; color: var(--preview-text, #f1f5f9); }
+    .theme-preview-heading {
+      font-size: 18px; font-weight: 700; margin-bottom: 12px;
+      color: var(--preview-text, #f1f5f9);
+    }
+    .theme-preview-text {
+      font-size: 13px; color: var(--preview-text, #cbd5e1);
+      line-height: 1.6; margin-bottom: 16px;
+    }
+    .theme-preview-button {
+      padding: 8px 16px; background: var(--preview-accent, #a855f7);
+      color: white; border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .theme-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+    .theme-list-title {
+      font-size: 13px; color: #94a3b8; text-transform: uppercase;
+      letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px;
+    }
+    .theme-list-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px; transition: all 0.2s; flex-wrap: wrap;
+    }
+    .theme-list-item.active { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.1); }
+    .theme-list-colors { display: flex; gap: 4px; }
+    .theme-list-color {
+      width: 24px; height: 24px; border-radius: 6px;
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+    .theme-list-name { flex: 1; font-size: 14px; color: #e2e8f0; font-weight: 500; min-width: 100px; }
+    .theme-list-actions { display: flex; gap: 6px; }
+    .theme-list-btn {
+      padding: 6px 12px; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;
+      color: #e2e8f0; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .theme-list-btn.danger { color: #ef4444; border-color: rgba(239,68,68,0.3); }
+    .theme-import-export { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .theme-import-export button { flex: 1; min-width: 140px; }
+
+    @keyframes dropIn { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes itemIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes badgePulse { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.25); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes logoFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px) scale(.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes toastOut { to { opacity: 0; transform: translateX(40px) scale(.9); } }
+    @keyframes rippleAnim { to { transform: scale(2.6); opacity: 0; } }
+    .dropdown, .context-menu, .suggestions { animation: dropIn .18s cubic-bezier(.2,.8,.2,1); transform-origin: top center; }
+    .modal-overlay.active { animation: overlayIn .2s ease; }
+    .modal-overlay.active .modal { animation: modalIn .28s cubic-bezier(.2,.8,.2,1); }
+    .list-item, .download-item, .menu-item, .suggestion-item, .shortcut-row { animation: itemIn .25s ease both; }
+    .nav-btn .badge { animation: badgePulse .35s cubic-bezier(.2,.8,.2,1); }
+    .ntp-logo { animation: logoFloat 4s ease-in-out infinite; }
+    .dropdown, .suggestions { scroll-behavior: smooth; }
+    .tab { transition: background .2s ease, box-shadow .25s ease, color .2s ease; }
+    .nav-btn { transition: background .2s ease, color .2s ease, border-color .2s ease, transform .12s ease; }
+    .tab-close { transition: background .2s ease, color .2s ease, transform .2s ease; }
+    .nav-btn, .menu-item, .context-menu-item, .btn, .shortcut, .new-tab-btn, .window-btn { position: relative; overflow: hidden; }
+    .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.35); transform: scale(0); animation: rippleAnim .55s ease-out; pointer-events: none; }
+    .toast-wrap { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 30000; pointer-events: none; padding-bottom: env(safe-area-inset-bottom); }
+    .toast {
+      pointer-events: auto; min-width: 240px; max-width: 340px; padding: 12px 16px; border-radius: 12px;
+      background: rgba(20,20,25,.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,.08); color: #f1f5f9; font-size: 13px; font-weight: 500;
+      box-shadow: 0 12px 40px rgba(0,0,0,.5); display: flex; align-items: center; gap: 10px;
+      animation: toastIn .3s cubic-bezier(.2,.8,.2,1); border-left: 3px solid var(--accent);
+    }
+    .toast.success { border-left-color: #10b981; }
+    .toast.error { border-left-color: #ef4444; }
+    .toast.hide { animation: toastOut .3s ease forwards; }
+    .toast-icon { font-size: 16px; }
+
+    /* 🔥 МОБИЛЬНАЯ АДАПТАЦИЯ */
+    @media (max-width: 768px) {
+      .title-bar { height: 32px; padding: 0 8px; }
+      .app-title { font-size: 11px; }
+      .insider-badge { font-size: 9px; padding: 2px 6px; }
+      .tab-bar { padding: 6px 8px 0 8px; min-height: 40px; }
+      .tab { padding: 6px 12px; font-size: 12px; min-width: 100px; max-width: 180px; }
+      .tab.pinned { width: 34px; max-width: 34px; }
+      .nav-bar { padding: 6px 8px; gap: 4px; }
+      .nav-btn { width: 32px; height: 32px; font-size: 14px; }
+      .url-bar { padding: 8px 12px; font-size: 13px; }
+      .new-tab-btn { width: 30px; height: 30px; font-size: 16px; }
+      .dropdown { width: calc(100vw - 24px); max-width: 340px; max-height: 60vh; }
+      .modal { max-height: 90vh; }
+      .modal-body { padding: 16px; }
+      .modal-header { padding: 16px; }
+      .modal-title { font-size: 18px; }
+      .ntp-logo { font-size: 48px; }
+      .ntp-tagline { font-size: 12px; margin-bottom: 24px; }
+      .ntp-search { padding: 14px 18px; font-size: 14px; }
+      .shortcut { width: 64px; height: 64px; font-size: 20px; }
+      .shortcut-label { font-size: 9px; }
+      .shortcuts { gap: 8px; margin-top: 24px; }
+      .color-grid { grid-template-columns: repeat(4, 1fr); }
+      .about-logo { font-size: 36px; }
+      .about-features { grid-template-columns: 1fr; }
+      .insider-title { font-size: 22px; }
+      .insider-price { font-size: 18px; padding: 6px 16px; }
+      .insider-card-number { font-size: 14px; padding: 10px 12px; flex-wrap: wrap; }
+    }
+
+    @media (max-width: 480px) {
+      .color-grid { grid-template-columns: repeat(3, 1fr); }
+      .insider-contact-links { flex-direction: column; }
+      .promo-input-row { flex-direction: column; }
+      .promo-input-row button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-bar" id="loadingBar"></div>
+  <div class="title-bar">
+    <div class="title-bar-left">
+      <span class="app-title">VITWIIX</span>
+      <span class="insider-badge" id="insiderBadge">💎 INSIDER</span>
+    </div>
+    <div class="window-controls" id="windowControls">
+      <button class="window-btn" id="minimizeBtn" title="Свернуть">_</button>
+      <button class="window-btn" id="maximizeBtn" title="Развернуть">□</button>
+      <button class="window-btn close" id="closeBtn" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="tab-bar" id="tabBar">
+    <button class="new-tab-btn" id="newTabBtn" title="Новая вкладка">+</button>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-btn" id="backBtn" title="Назад">←</button>
+    <button class="nav-btn" id="forwardBtn" title="Вперед">→</button>
+    <button class="nav-btn" id="reloadBtn" title="Обновить">⟳</button>
+    <button class="nav-btn" id="historyBtn" title="История">🕒</button>
+    <button class="nav-btn" id="bookmarksBtn" title="Закладки">⭐</button>
+    <button class="nav-btn has-badge" id="downloadsBtn" title="Загрузки">📥<span class="badge" id="downloadsBadge" style="display:none;">0</span></button>
+    <button class="nav-btn" id="menuBtn" title="Меню">⋮</button>
+    <input type="text" class="url-bar" id="urlBar" placeholder="Поиск или введите URL..." autocomplete="off">
+  </div>
+  <div class="content" id="content"></div>
+  <div class="context-menu" id="contextMenu"></div>
+  <div class="suggestions" id="suggestions"></div>
+
+  <div class="modal-overlay" id="themeEditorModal">
+    <div class="modal theme-editor-modal">
+      <div class="modal-header">
+        <div class="modal-title">🎨 Редактор тем</div>
+        <button class="modal-close" onclick="closeModal('themeEditorModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="theme-editor-layout">
+          <div class="theme-editor-controls">
+            <div>
+              <label class="theme-color-label">Название темы</label>
+              <input type="text" class="theme-name-input" id="themeNameInput" placeholder="Моя крутая тема">
+            </div>
+            <div class="theme-color-picker">
+              <label class="theme-color-label">Основной акцент</label>
+              <div class="theme-color-input-row">
+                <input type="color" class="theme-color-picker-input" id="accentPicker" value="#a855f7">
+                <input type="text" class="theme-color-hex-input" id="accentHex" value="#a855f7">
+              </div>
+            </div>
+            <div class="theme-color-picker">
+              <label class="theme-color-label">Вторичный акцент</label>
+              <div class="theme-color-input-row">
+                <input type="color" class="theme-color-picker-input" id="accent2Picker" value="#06b6d4">
+                <input type="text" class="theme-color-hex-input" id="accent2Hex" value="#06b6d4">
+              </div>
+            </div>
+            <div class="theme-color-picker">
+              <label class="theme-color-label">Фон</label>
+              <div class="theme-color-input-row">
+                <input type="color" class="theme-color-picker-input" id="bgPicker" value="#0a0a0a">
+                <input type="text" class="theme-color-hex-input" id="bgHex" value="#0a0a0a">
+              </div>
+            </div>
+            <div class="theme-color-picker">
+              <label class="theme-color-label">Текст</label>
+              <div class="theme-color-input-row">
+                <input type="color" class="theme-color-picker-input" id="textPicker" value="#f1f5f9">
+                <input type="text" class="theme-color-hex-input" id="textHex" value="#f1f5f9">
+              </div>
+            </div>
+            <div class="theme-color-picker">
+              <label class="theme-color-label">Границы</label>
+              <div class="theme-color-input-row">
+                <input type="color" class="theme-color-picker-input" id="borderPicker" value="#ffffff">
+                <input type="text" class="theme-color-hex-input" id="borderHex" value="#ffffff">
+              </div>
+            </div>
+            <button class="btn btn-accent" onclick="saveTheme()">💾 Сохранить тему</button>
+          </div>
+          <div class="theme-preview">
+            <div class="theme-preview-browser" id="themePreview">
+              <div class="theme-preview-titlebar">
+                <div class="theme-preview-title">VITWIIX</div>
+              </div>
+              <div class="theme-preview-nav">
+                <div class="theme-preview-btn">←</div>
+                <div class="theme-preview-btn">⟳</div>
+                <input type="text" class="theme-preview-url" value="https://example.com" readonly>
+              </div>
+              <div class="theme-preview-content">
+                <div class="theme-preview-heading">Привет, мир!</div>
+                <div class="theme-preview-text">Меняй цвета и смотри предпросмотр.</div>
+                <button class="theme-preview-button">Кнопка</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="theme-list" id="themeList">
+          <div class="theme-list-title">Мои темы</div>
+        </div>
+        <div class="theme-import-export">
+          <button class="btn btn-ghost" onclick="exportTheme()">📤 Экспорт</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('importFileInput').click()">📥 Импорт</button>
+          <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="importTheme(event)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="insiderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">💎 Vitwiix Insider</div>
+        <button class="modal-close" onclick="closeModal('insiderModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="insider-hero">
+          <div class="insider-title">Стань частью команды!</div>
+          <div class="insider-subtitle">Поддержи разработку</div>
+          <div class="insider-price">💰 349₽ / 3 месяца</div>
+        </div>
+        <div class="insider-features">
+          <div class="insider-feature"><div class="insider-feature-icon">🚀</div><div class="insider-feature-text">Ранний доступ</div></div>
+          <div class="insider-feature"><div class="insider-feature-icon">🗳️</div><div class="insider-feature-text">Голосование</div></div>
+          <div class="insider-feature"><div class="insider-feature-icon">💬</div><div class="insider-feature-text">Чат с разработчиком</div></div>
+          <div class="insider-feature"><div class="insider-feature-icon">🎨</div><div class="insider-feature-text">Премиум темы</div></div>
+        </div>
+        <div class="insider-payment">
+          <div class="insider-payment-title">💳 Переведи на карту</div>
+          <div class="insider-card-number">
+            <span id="cardNumber">2202 2024 XXXX XXXX</span>
+            <button class="copy-btn" id="copyCardBtn">📋 Копировать</button>
+          </div>
+          <div class="insider-recipient"><span>Получатель:</span><span id="cardRecipient">Иван И.</span></div>
+          <div class="insider-recipient"><span>Сумма:</span><span>349₽</span></div>
+        </div>
+        <div class="insider-contact">
+          <div class="insider-contact-text">После оплаты напиши мне:</div>
+          <div class="insider-contact-links">
+            <div class="insider-contact-link" onclick="copyContact('telegram')">📩 Telegram: <span id="telegramLink">@your_telegram</span></div>
+            <div class="insider-contact-link" onclick="copyContact('vk')">🌐 VK: <span id="vkLink">vk.com/your_vk</span></div>
+          </div>
+        </div>
+        <div class="insider-promo" id="promoSection">
+          <div class="insider-promo-title">🎟️ Есть промокод?</div>
+          <div class="promo-input-row">
+            <input type="text" class="text-input" id="promoInput" placeholder="Введи промокод...">
+            <button onclick="activatePromo()">Активировать</button>
+          </div>
+        </div>
+        <div class="insider-active-badge" id="insiderActiveBadge">✅ Ты Insider! 💎</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header"><div class="modal-title">⚙️ Настройки</div><button class="modal-close" onclick="closeModal('settingsModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <div class="setting-label">🎨 Темы оформления</div>
+          <div class="btn-row">
+            <button class="btn btn-accent" onclick="closeModal('settingsModal'); openModal('themeEditorModal')">🎨 Редактор тем</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label">💎 Insider статус</div>
+          <div style="color: #cbd5e1; font-size: 14px; margin-bottom: 10px;">
+            Статус: <span id="insiderStatusValue">Не активирован</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" onclick="closeModal('settingsModal'); openModal('insiderModal')">💎 Подробнее</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label">🛡️ Блокировщик рекламы</div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="adblockerToggle" checked>
+            <span class="radio-text">Блокировать рекламу</span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label">🔍 Поисковая система</div>
+          <div class="radio-group" id="searchEngineGroup"></div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label">🎨 Акцентный цвет</div>
+          <div class="color-grid" id="colorGrid"></div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label">🏠 Домашняя страница</div>
+          <label class="checkbox-row"><input type="checkbox" id="useHomepage"><span class="radio-text">Использовать</span></label>
+          <input type="text" class="text-input" id="homepageUrl" placeholder="https://example.com">
+        </div>
+        <div class="setting-group">
+          <div class="setting-label">💾 Закладки</div>
+          <div class="btn-row"><button class="btn btn-ghost" id="exportBookmarksBtn">⬇ Экспорт в HTML</button></div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label">🗑 Данные</div>
+          <div class="btn-row"><button class="btn btn-danger" id="clearAllBtn">Очистить всё</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="aboutModal">
+    <div class="modal">
+      <div class="modal-header"><div class="modal-title">О браузере</div><button class="modal-close" onclick="closeModal('aboutModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="about-logo">Vitwiix</div>
+        <div class="about-version">Версия 2.0.0 · Electron + PWA</div>
+        <p style="text-align:center; color:#94a3b8; font-size:14px; line-height:1.6;">Быстрый. Умный. Твой.<br>Браузер для ПК и телефона.</p>
+        <div class="about-features">
+          <div class="about-feature">✅ Вкладки + drag</div>
+          <div class="about-feature">✅ Блокировщик рекламы</div>
+          <div class="about-feature">🎨 Редактор тем</div>
+          <div class="about-feature">📱 Работает на телефоне</div>
+          <div class="about-feature">💎 Insider Program</div>
+        </div>
+        <p style="text-align:center; color:#475569; font-size:12px; margin-top:24px;">© 2026 Vitwiix. Сделано с ❤️</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 🔥 УНИВЕРСАЛЬНЫЙ IPC: работает в Electron и в браузере
+    const isElectron = typeof window !== 'undefined' && window.process && window.process.type;
+    const ipcRenderer = isElectron ? require('electron').ipcRenderer : {
+      send: () => {},
+      on: () => {}
+    };
+
+    let tabs = [], activeTabId = null, tabCounter = 0;
+    let closedTabs = [];
+    let draggedTab = null;
+    let activeSuggestionIndex = -1;
+
+    const BOOKMARKS_KEY = 'vitwiix-bookmarks', HISTORY_KEY = 'vitwiix-history', DOWNLOADS_KEY = 'vitwiix-downloads', SETTINGS_KEY = 'vitwiix-settings', INSIDER_KEY = 'vitwiix-insider', CUSTOM_THEMES_KEY = 'vitwiix-custom-themes', ACTIVE_THEME_KEY = 'vitwiix-active-theme';
+    let bookmarks = JSON.parse(localStorage.getItem(BOOKMARKS_KEY)) || [];
+    let history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+    let downloads = JSON.parse(localStorage.getItem(DOWNLOADS_KEY)) || [];
+    let activeDownloadsMap = {};
+    let customThemes = JSON.parse(localStorage.getItem(CUSTOM_THEMES_KEY)) || [];
+    let activeThemeId = localStorage.getItem(ACTIVE_THEME_KEY) || null;
+    let isInsider = localStorage.getItem(INSIDER_KEY) === 'true';
+    
+    const VALID_PROMO_CODES = ['INSIDER2026A','INSIDER2026B','INSIDER2026C','INSIDER2026D','INSIDER2026E','TESTCODE123'];
+
+    const defaultSettings = { searchEngine: 'google', accent: 'purple', useHomepage: false, homepage: '', adblocker: true, darkMode: false };
+    let settings = Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+    
+    const SEARCH_ENGINES = {
+      google: { name: 'Google', url: 'https://www.google.com/search?q=' },
+      yandex: { name: 'Яндекс', url: 'https://yandex.ru/search/?text=' },
+      duckduckgo: { name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
+      bing: { name: 'Bing', url: 'https://www.bing.com/search?q=' },
+    };
+    
+    const ACCENTS = {
+      purple: { accent: '#a855f7', rgb: '168, 85, 247', a2: '#06b6d4', rgb2: '6, 182, 212', light: '#d8b4fe', lighter: '#e9d5ff', premium: false },
+      blue:   { accent: '#3b82f6', rgb: '59, 130, 246',  a2: '#8b5cf6', rgb2: '139, 92, 246', light: '#93c5fd', lighter: '#dbeafe', premium: false },
+      green:  { accent: '#10b981', rgb: '16, 185, 129',  a2: '#06b6d4', rgb2: '6, 182, 212', light: '#6ee7b7', lighter: '#d1fae5', premium: false },
+      pink:   { accent: '#ec4899', rgb: '236, 72, 153',  a2: '#8b5cf6', rgb2: '139, 92, 246', light: '#f9a8d4', lighter: '#fce7f3', premium: false },
+      orange: { accent: '#f97316', rgb: '249, 115, 22',  a2: '#ec4899', rgb2: '236, 72, 153', light: '#fdba74', lighter: '#ffedd5', premium: false },
+      cyan:   { accent: '#06b6d4', rgb: '6, 182, 212',   a2: '#3b82f6', rgb2: '59, 130, 246', light: '#67e8f9', lighter: '#cffafe', premium: false },
+      gold:   { accent: '#fbbf24', rgb: '251, 191, 36',  a2: '#f59e0b', rgb2: '245, 158, 11', light: '#fde68a', lighter: '#fef3c7', premium: true, name: 'Gold 💎' },
+      neon:   { accent: '#ec4899', rgb: '236, 72, 153',  a2: '#a855f7', rgb2: '168, 85, 247', light: '#f9a8d4', lighter: '#f5d0fe', premium: true, name: 'Neon 💎' },
+    };
+
+    const PRESET_THEMES = [
+      { id: 'preset_ocean', name: 'Ocean Breeze', colors: { accent: '#0ea5e9', accent2: '#06b6d4', background: '#0c4a6e', text: '#e0f2fe', border: '#7dd3fc' }, preset: true },
+      { id: 'preset_forest', name: 'Forest Night', colors: { accent: '#10b981', accent2: '#34d399', background: '#064e3b', text: '#d1fae5', border: '#6ee7b7' }, preset: true },
+      { id: 'preset_sunset', name: 'Sunset Vibes', colors: { accent: '#f97316', accent2: '#fb923c', background: '#7c2d12', text: '#fed7aa', border: '#fdba74' }, preset: true }
+    ];
+    
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : { r: 0, g: 0, b: 0 };
+    }
+
+    function applyCustomTheme(theme) {
+      if (!theme || !theme.colors) return;
+      const r = document.documentElement;
+      const { accent, accent2, background, text } = theme.colors;
+      const accentRgb = hexToRgb(accent);
+      const accent2Rgb = hexToRgb(accent2);
+      r.style.setProperty('--accent', accent);
+      r.style.setProperty('--accent-rgb', `${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}`);
+      r.style.setProperty('--accent-2', accent2);
+      r.style.setProperty('--accent-2-rgb', `${accent2Rgb.r}, ${accent2Rgb.g}, ${accent2Rgb.b}`);
+      document.body.style.background = `radial-gradient(circle at 10% 0%, ${background} 0%, ${background} 40%, ${background} 100%)`;
+      document.body.style.color = text;
+      activeThemeId = theme.id;
+      localStorage.setItem(ACTIVE_THEME_KEY, theme.id);
+    }
+    
+    function applyAccent(key) {
+      const a = ACCENTS[key] || ACCENTS.purple, r = document.documentElement;
+      r.style.setProperty('--accent', a.accent); r.style.setProperty('--accent-rgb', a.rgb);
+      r.style.setProperty('--accent-2', a.a2); r.style.setProperty('--accent-2-rgb', a.rgb2);
+      r.style.setProperty('--accent-light', a.light); r.style.setProperty('--accent-lighter', a.lighter);
+      activeThemeId = null;
+      localStorage.removeItem(ACTIVE_THEME_KEY);
+      document.body.style.background = '';
+      document.body.style.color = '';
+    }
+    
+    if (!isInsider && ACCENTS[settings.accent] && ACCENTS[settings.accent].premium) {
+      settings.accent = 'purple';
+      saveSettings();
+    }
+    
+    if (activeThemeId) {
+      const allThemes = [...PRESET_THEMES, ...customThemes];
+      const activeTheme = allThemes.find(t => t.id === activeThemeId);
+      if (activeTheme) applyCustomTheme(activeTheme);
+      else applyAccent(settings.accent);
+    } else {
+      applyAccent(settings.accent);
+    }
+    
+    function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    function updateInsiderUI() {
+      const badge = document.getElementById('insiderBadge');
+      const statusValue = document.getElementById('insiderStatusValue');
+      const activeBadge = document.getElementById('insiderActiveBadge');
+      const promoSection = document.getElementById('promoSection');
+      if (isInsider) {
+        badge.classList.add('active');
+        if (statusValue) statusValue.innerHTML = '<span style="color: #fbbf24; font-weight: 600;">✅ Активирован</span>';
+        if (activeBadge) activeBadge.classList.add('active');
+        if (promoSection) promoSection.style.display = 'none';
+      } else {
+        badge.classList.remove('active');
+        if (statusValue) statusValue.textContent = 'Не активирован';
+        if (activeBadge) activeBadge.classList.remove('active');
+        if (promoSection) promoSection.style.display = 'block';
+      }
+    }
+
+    function activatePromo() {
+      const input = document.getElementById('promoInput');
+      const code = input.value.trim().toUpperCase();
+      if (!code) { window.showToast('❌ Введи промокод', 'error'); return; }
+      if (VALID_PROMO_CODES.includes(code)) {
+        isInsider = true;
+        localStorage.setItem(INSIDER_KEY, 'true');
+        input.value = '';
+        updateInsiderUI();
+        renderSettings();
+        window.showToast('🎉 Добро пожаловать в Insider! 💎', 'success');
+      } else {
+        window.showToast('❌ Неверный промокод', 'error');
+      }
+    }
+    
+    function copyCardNumber() {
+      const number = document.getElementById('cardNumber').textContent;
+      navigator.clipboard.writeText(number.replace(/\s/g, '')).then(() => {
+        const btn = document.getElementById('copyCardBtn');
+        btn.textContent = '✓ Готово';
+        btn.classList.add('copied');
+        window.showToast('📋 Скопировано', 'success');
+        setTimeout(() => { btn.textContent = '📋 Копировать'; btn.classList.remove('copied'); }, 2000);
+      });
+    }
+    
+    function copyContact(type) {
+      const text = type === 'telegram' ? document.getElementById('telegramLink').textContent : document.getElementById('vkLink').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        window.showToast(`📋 ${type === 'telegram' ? 'Telegram' : 'VK'} скопирован`, 'success');
+      });
+    }
+
+    function updatePreview() {
+      const accent = document.getElementById('accentPicker').value;
+      const accent2 = document.getElementById('accent2Picker').value;
+      const bg = document.getElementById('bgPicker').value;
+      const text = document.getElementById('textPicker').value;
+      const border = document.getElementById('borderPicker').value;
+      const preview = document.getElementById('themePreview');
+      preview.style.setProperty('--preview-accent', accent);
+      preview.style.setProperty('--preview-accent2', accent2);
+      preview.style.setProperty('--preview-bg', bg);
+      preview.style.setProperty('--preview-text', text);
+      const borderRgb = hexToRgb(border);
+      preview.style.setProperty('--preview-border', `rgba(${borderRgb.r}, ${borderRgb.g}, ${borderRgb.b}, 0.2)`);
+    }
+
+    function syncPickersAndHex() {
+      const colors = ['accent', 'accent2', 'bg', 'text', 'border'];
+      colors.forEach(color => {
+        const picker = document.getElementById(`${color}Picker`);
+        const hex = document.getElementById(`${color}Hex`);
+        picker.addEventListener('input', (e) => { hex.value = e.target.value; updatePreview(); });
+        hex.addEventListener('input', (e) => {
+          const value = e.target.value;
+          if (/^#[0-9A-F]{6}$/i.test(value)) { picker.value = value; updatePreview(); }
+        });
+      });
+    }
+
+    function saveTheme() {
+      const name = document.getElementById('themeNameInput').value.trim();
+      if (!name) { window.showToast('❌ Введи название темы', 'error'); return; }
+      const theme = {
+        id: 'custom_' + Date.now(),
+        name: name,
+        colors: {
+          accent: document.getElementById('accentPicker').value,
+          accent2: document.getElementById('accent2Picker').value,
+          background: document.getElementById('bgPicker').value,
+          text: document.getElementById('textPicker').value,
+          border: document.getElementById('borderPicker').value
+        },
+        createdAt: Date.now()
+      };
+      customThemes.push(theme);
+      localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(customThemes));
+      document.getElementById('themeNameInput').value = '';
+      renderThemeList();
+      applyCustomTheme(theme);
+      window.showToast(`✅ Тема "${name}" сохранена!`, 'success');
+    }
+
+    function deleteTheme(themeId) {
+      if (!confirm('Удалить эту тему?')) return;
+      customThemes = customThemes.filter(t => t.id !== themeId);
+      localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(customThemes));
+      if (activeThemeId === themeId) {
+        activeThemeId = null;
+        localStorage.removeItem(ACTIVE_THEME_KEY);
+        applyAccent(settings.accent);
+      }
+      renderThemeList();
+      window.showToast('🗑️ Тема удалена', 'success');
+    }
+
+    function applyTheme(themeId) {
+      const allThemes = [...PRESET_THEMES, ...customThemes];
+      const theme = allThemes.find(t => t.id === themeId);
+      if (theme) {
+        applyCustomTheme(theme);
+        renderThemeList();
+        window.showToast(`🎨 Тема "${theme.name}" применена!`, 'success');
+      }
+    }
+
+    function exportTheme() {
+      const allThemes = [...PRESET_THEMES, ...customThemes];
+      const activeTheme = allThemes.find(t => t.id === activeThemeId);
+      if (!activeTheme) { window.showToast('❌ Сначала примени тему', 'error'); return; }
+      const data = JSON.stringify(activeTheme, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activeTheme.name.replace(/\s+/g, '_')}_theme.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      window.showToast('📤 Тема экспортирована!', 'success');
+    }
+
+    function importTheme(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const theme = JSON.parse(e.target.result);
+          if (!theme.name || !theme.colors) throw new Error('Invalid theme format');
+          theme.id = 'custom_' + Date.now();
+          customThemes.push(theme);
+          localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(customThemes));
+          renderThemeList();
+          window.showToast(`📥 Тема "${theme.name}" импортирована!`, 'success');
+        } catch (err) {
+          window.showToast('❌ Неверный формат файла', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function renderThemeList() {
+      const container = document.getElementById('themeList');
+      const allThemes = [...PRESET_THEMES, ...customThemes];
+      let html = '<div class="theme-list-title">Мои темы</div>';
+      allThemes.forEach(theme => {
+        const isActive = theme.id === activeThemeId;
+        html += `
+          <div class="theme-list-item ${isActive ? 'active' : ''}">
+            <div class="theme-list-colors">
+              <div class="theme-list-color" style="background: ${theme.colors.accent}"></div>
+              <div class="theme-list-color" style="background: ${theme.colors.accent2}"></div>
+              <div class="theme-list-color" style="background: ${theme.colors.background}"></div>
+            </div>
+            <div class="theme-list-name">${theme.name}</div>
+            <div class="theme-list-actions">
+              <button class="theme-list-btn" onclick="applyTheme('${theme.id}')">✅</button>
+              ${!theme.preset ? `<button class="theme-list-btn danger" onclick="deleteTheme('${theme.id}')">🗑️</button>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    const tabBar = document.getElementById('tabBar'), newTabBtn = document.getElementById('newTabBtn'),
+      urlBar = document.getElementById('urlBar'), content = document.getElementById('content'),
+      backBtn = document.getElementById('backBtn'), forwardBtn = document.getElementById('forwardBtn'),
+      reloadBtn = document.getElementById('reloadBtn'), bookmarksBtn = document.getElementById('bookmarksBtn'),
+      historyBtn = document.getElementById('historyBtn'), downloadsBtn = document.getElementById('downloadsBtn'),
+      downloadsBadge = document.getElementById('downloadsBadge'),
+      menuBtn = document.getElementById('menuBtn'), loadingBar = document.getElementById('loadingBar'),
+      contextMenu = document.getElementById('contextMenu'), suggestionsBox = document.getElementById('suggestions');
+
+    // Управление окном только в Electron
+    if (isElectron) {
+      document.getElementById('minimizeBtn').addEventListener('click', () => ipcRenderer.send('window-minimize'));
+      document.getElementById('maximizeBtn').addEventListener('click', () => ipcRenderer.send('window-maximize'));
+      document.getElementById('closeBtn').addEventListener('click', () => ipcRenderer.send('window-close'));
+    } else {
+      document.getElementById('windowControls').style.display = 'none';
+    }
+
+    document.getElementById('copyCardBtn').addEventListener('click', copyCardNumber);
+    updateInsiderUI();
+    syncPickersAndHex();
+    updatePreview();
+    renderThemeList();
+
+    if (isElectron) {
+      ipcRenderer.send('toggle-adblocker', settings.adblocker !== false);
+    }
+
+    function makeDropdown(cls) { const d = document.createElement('div'); d.className = 'dropdown ' + cls; d.style.display = 'none'; document.body.appendChild(d); return d; }
+    const bookmarksDropdown = makeDropdown('bookmarks'), historyDropdown = makeDropdown('history'),
+      downloadsDropdown = makeDropdown('downloads'), menuDropdown = makeDropdown('menu');
+    function closeAllDropdowns() { [bookmarksDropdown, historyDropdown, downloadsDropdown, menuDropdown].forEach(d => d.style.display = 'none'); hideContextMenu(); }
+    function toggleDropdown(d, fn) { const open = d.style.display === 'block'; closeAllDropdowns(); hideSuggestions(); if (!open) { d.style.display = 'block'; if (fn) fn(); } }
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    window.closeModal = closeModal;
+    window.activatePromo = activatePromo;
+    window.copyContact = copyContact;
+    window.saveTheme = saveTheme;
+    window.deleteTheme = deleteTheme;
+    window.applyTheme = applyTheme;
+    window.exportTheme = exportTheme;
+    window.importTheme = importTheme;
+
+    function placeTabElement(tab) {
+      if (!tab.el) return;
+      const idx = tabs.indexOf(tab);
+      const next = tabs[idx + 1];
+      if (next && next.el) tabBar.insertBefore(tab.el, next.el);
+      else tabBar.insertBefore(tab.el, newTabBtn);
+    }
+
+    function createTab(url = null) {
+      if (url === null && settings.useHomepage && settings.homepage) url = settings.homepage;
+      const tabId = ++tabCounter;
+      const container = document.createElement('div');
+      container.className = 'tab-container';
+      container.dataset.tabId = tabId;
+      content.appendChild(container);
+      const tab = { id: tabId, url, title: url ? 'Загрузка...' : 'Новая вкладка', webview: null, favicon: null, pinned: false, el: null, container };
+      tabs.push(tab); 
+      renderTab(tab); 
+      switchTab(tabId);
+      requestAnimationFrame(() => { if (url) loadUrl(url); else showNewTabPage(tab); });
+      return tabId;
+    }
+
+    function renderTab(tab) {
+      const el = document.createElement('div');
+      el.className = 'tab' + (tab.pinned ? ' pinned' : '');
+      el.dataset.tabId = tab.id;
+      el.title = tab.title;
+      if (tab.pinned) {
+        el.innerHTML = tab.favicon ? `<img class="tab-favicon" src="${escapeHtml(tab.favicon)}">` : `<span class="pin-dot"></span>`;
+      } else {
+        el.innerHTML = `${tab.favicon ? `<img class="tab-favicon" src="${escapeHtml(tab.favicon)}">` : ''}<span class="tab-title">${escapeHtml(tab.title)}</span><span class="tab-close" data-tab-id="${tab.id}">×</span>`;
+        el.querySelector('.tab-close').addEventListener('click', (e) => { e.stopPropagation(); closeTab(tab.id); });
+      }
+      el.addEventListener('click', (e) => { if (!e.target.classList.contains('tab-close')) switchTab(tab.id); });
+      tab.el = el;
+      placeTabElement(tab);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-container').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      const tab = tabs.find(t => t.id === tabId);
+      if (!tab) return;
+      activeTabId = tabId;
+      tab.container.classList.add('active');
+      tab.el.classList.add('active');
+      urlBar.value = tab.url || '';
+      updateNavButtons();
+    }
+
+    function closeTab(tabId) {
+      const i = tabs.findIndex(t => t.id === tabId); if (i === -1) return;
+      const tab = tabs[i];
+      if (tab.url) { closedTabs.push({ url: tab.url, title: tab.title, favicon: tab.favicon }); if (closedTabs.length > 25) closedTabs.shift(); }
+      tabs.splice(i, 1);
+      if (tab.el) tab.el.remove();
+      if (tab.container) tab.container.remove();
+      if (activeTabId === tabId) { if (tabs.length > 0) switchTab(tabs[Math.max(0, i - 1)].id); else createTab(); }
+    }
+
+    function reopenClosedTab() {
+      if (closedTabs.length === 0) return;
+      const c = closedTabs.pop();
+      createTab(c.url);
+    }
+
+    function showNewTabPage(tab) {
+      tab.container.innerHTML = `<div class="new-tab-page"><div class="ntp-logo">Vitwiix</div><div class="ntp-tagline">БЫСТРЫЙ. УМНЫЙ. ТВОЙ.</div><input type="text" class="ntp-search" placeholder="🔍 Поиск или введите URL..."><div class="shortcuts"><div class="shortcut" data-url="https://google.com"><span>G</span><span class="shortcut-label">Google</span></div><div class="shortcut" data-url="https://youtube.com"><span>▶</span><span class="shortcut-label">YouTube</span></div><div class="shortcut" data-url="https://github.com"><span>🐙</span><span class="shortcut-label">GitHub</span></div><div class="shortcut" data-url="https://t.me"><span>✈</span><span class="shortcut-label">Telegram</span></div><div class="shortcut" data-url="https://vk.com"><span>VK</span><span class="shortcut-label">ВКонтакте</span></div></div></div>`;
+      const s = tab.container.querySelector('.ntp-search');
+      s.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleUrlInput(s.value); });
+      s.focus();
+      tab.container.querySelectorAll('.shortcut').forEach(el => el.addEventListener('click', () => handleUrlInput(el.dataset.url)));
+    }
+
+    function handleUrlInput(input) {
+      let q = input.trim(); if (!q) return; let url;
+      if (q.startsWith('http://') || q.startsWith('https://')) url = q;
+      else if (q.includes('.') && !q.includes(' ')) url = 'https://' + q;
+      else url = (SEARCH_ENGINES[settings.searchEngine] || SEARCH_ENGINES.google).url + encodeURIComponent(q);
+      const tab = tabs.find(t => t.id === activeTabId); if (tab) { tab.url = url; loadUrl(url); }
+    }
+
+    // 🔥 УНИВЕРСАЛЬНЫЙ ЗАГРУЗЧИК: webview для Electron, iframe для PWA
+    function loadUrl(url) {
+      const tab = tabs.find(t => t.id === activeTabId); if (!tab) return;
+      loadingBar.classList.add('active'); loadingBar.style.width = '30%';
+      
+      if (tab.webview) {
+        tab.webview.src = url;
+        tab.url = url;
+        urlBar.value = url;
+        updateNavButtons();
+        return;
+      }
+
+      let viewElement;
+      
+      if (isElectron) {
+        // 🔥 Electron: используем webview
+        viewElement = document.createElement('webview');
+        viewElement.src = url;
+        viewElement.style.width = '100%';
+        viewElement.style.height = '100%';
+        viewElement.setAttribute('allowfullscreen', 'true');
+        
+        viewElement.addEventListener('did-start-loading', () => { loadingBar.classList.add('active'); loadingBar.style.width = '50%'; });
+        viewElement.addEventListener('did-stop-loading', () => { loadingBar.style.width = '100%'; setTimeout(() => { loadingBar.classList.remove('active'); loadingBar.style.width = '0%'; }, 300); });
+        viewElement.addEventListener('page-title-updated', (e) => {
+          tab.title = e.title;
+          if (tab.el) {
+            const titleEl = tab.el.querySelector('.tab-title');
+            if (titleEl) titleEl.textContent = e.title;
+          }
+        });
+        viewElement.addEventListener('page-favicon-updated', (e) => {
+          if (e.favicons && e.favicons.length > 0) {
+            tab.favicon = e.favicons[0];
+            if (tab.el && !tab.pinned) {
+              let img = tab.el.querySelector('.tab-favicon');
+              if (!img) { img = document.createElement('img'); img.className = 'tab-favicon'; tab.el.insertBefore(img, tab.el.querySelector('.tab-title')); }
+              img.src = tab.favicon;
+            }
+          }
+        });
+        viewElement.addEventListener('did-navigate', (e) => {
+          tab.url = e.url;
+          if (activeTabId === tab.id) { urlBar.value = e.url; updateNavButtons(); }
+          const last = history[0];
+          if (!last || last.url !== e.url) {
+            history.unshift({ id: Date.now(), title: tab.title, url: e.url, date: new Date().toLocaleString('ru-RU') });
+            if (history.length > 200) history.pop();
+            saveHistory();
+          }
+        });
+        viewElement.addEventListener('new-window', (e) => { e.preventDefault(); createTab(e.url); });
+      } else {
+        // 🔥 PWA: используем iframe
+        viewElement = document.createElement('iframe');
+        viewElement.src = url;
+        viewElement.setAttribute('allowfullscreen', 'true');
+        viewElement.setAttribute('allow', 'fullscreen; autoplay; clipboard-write');
+        viewElement.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+        
+        viewElement.onload = () => {
+          loadingBar.style.width = '100%';
+          setTimeout(() => { loadingBar.classList.remove('active'); loadingBar.style.width = '0%'; }, 300);
+          
+          try {
+            const title = viewElement.contentDocument?.title || url;
+            tab.title = title;
+            if (tab.el) {
+              const titleEl = tab.el.querySelector('.tab-title');
+              if (titleEl) titleEl.textContent = title;
+            }
+            tab.url = url;
+            history.unshift({ id: Date.now(), title: title, url: url, date: new Date().toLocaleString('ru-RU') });
+            if (history.length > 200) history.pop();
+            saveHistory();
+          } catch (e) {
+            // CORS — не можем получить title, используем URL
+            tab.title = new URL(url).hostname;
+            if (tab.el) {
+              const titleEl = tab.el.querySelector('.tab-title');
+              if (titleEl) titleEl.textContent = tab.title;
+            }
+          }
+        };
+        
+        viewElement.onerror = () => {
+          // Если iframe не загрузился — показываем fallback
+          tab.container.innerHTML = `<div class="iframe-fallback">
+            <h3>⚠️ Сайт не загружается</h3>
+            <p>Этот сайт блокирует встраивание в iframe.<br>Открой его в новой вкладке браузера:</p>
+            <a href="${escapeHtml(url)}" target="_blank">Открыть ${escapeHtml(new URL(url).hostname)}</a>
+          </div>`;
+        };
+      }
+
+      tab.webview = viewElement;
+      tab.container.innerHTML = '';
+      tab.container.appendChild(viewElement);
+      tab.url = url;
+      urlBar.value = url;
+      updateNavButtons();
+    }
+
+    function updateNavButtons() {
+      const t = tabs.find(t => t.id === activeTabId);
+      if (!t || !t.webview) { backBtn.disabled = true; forwardBtn.disabled = true; return; }
+      if (isElectron) {
+        backBtn.disabled = !t.webview.canGoBack();
+        forwardBtn.disabled = !t.webview.canGoForward();
+      } else {
+        // В PWA iframe имеет ограничения на history
+        backBtn.disabled = false;
+        forwardBtn.disabled = false;
+      }
+    }
+
+    function renderBookmarks() {
+      bookmarksDropdown.innerHTML = '<div class="dropdown-header">⭐ Закладки <button class="accent" id="addBookmarkBtn">+ Текущую</button></div>';
+      document.getElementById('addBookmarkBtn').onclick = () => {
+        const t = tabs.find(t => t.id === activeTabId);
+        if (t && t.url) { bookmarks.unshift({ id: Date.now(), title: t.title, url: t.url, favicon: t.favicon }); saveBookmarks(); renderBookmarks(); }
+      };
+      if (bookmarks.length === 0) bookmarksDropdown.innerHTML += '<div style="padding: 30px; text-align: center; color: #64748b; font-size: 13px;">Закладок пока нет</div>';
+      else bookmarks.forEach(b => {
+        const it = document.createElement('div');
+        it.className = 'list-item';
+        it.innerHTML = `<div class="list-item-content"><div class="list-item-title">${escapeHtml(b.title)}</div><div class="list-item-url">${escapeHtml(b.url)}</div></div><button class="list-item-remove" data-id="${b.id}">×</button>`;
+        it.onclick = (e) => { if(!e.target.classList.contains('list-item-remove')) { handleUrlInput(b.url); closeAllDropdowns(); } };
+        it.querySelector('.list-item-remove').onclick = (e) => { e.stopPropagation(); bookmarks = bookmarks.filter(x => x.id !== b.id); saveBookmarks(); renderBookmarks(); };
+        bookmarksDropdown.appendChild(it);
+      });
+    }
+    function saveBookmarks() { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks)); }
+
+    function renderHistory() {
+      historyDropdown.innerHTML = '<div class="dropdown-header">🕒 История <button id="clearHistoryBtn">Очистить</button></div>';
+      document.getElementById('clearHistoryBtn').onclick = () => { history = []; saveHistory(); renderHistory(); };
+      if (history.length === 0) historyDropdown.innerHTML += '<div style="padding: 30px; text-align: center; color: #64748b; font-size: 13px;">История пуста</div>';
+      else history.forEach(h => {
+        const it = document.createElement('div');
+        it.className = 'list-item';
+        it.innerHTML = `<div class="list-item-content"><div class="list-item-title">${escapeHtml(h.title)}</div><div class="list-item-url">${escapeHtml(h.url)}</div></div><div class="list-item-time">${escapeHtml(h.date)}</div>`;
+        it.onclick = () => { handleUrlInput(h.url); closeAllDropdowns(); };
+        historyDropdown.appendChild(it);
+      });
+    }
+    function saveHistory() { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); }
+
+    function renderDownloads() {
+      downloadsDropdown.innerHTML = '<div class="dropdown-header">📥 Загрузки</div>';
+      if (downloads.length === 0) { 
+        downloadsDropdown.innerHTML += '<div style="padding: 30px; text-align: center; color: #64748b; font-size: 13px;">Загрузок пока нет</div>'; 
+        return; 
+      }
+      downloads.forEach(d => {
+        const it = document.createElement('div');
+        it.className = 'download-item';
+        it.innerHTML = `<div class="download-top"><div class="download-icon">✅</div><div class="download-info"><div class="download-name">${escapeHtml(d.filename)}</div></div></div>`;
+        downloadsDropdown.appendChild(it);
+      });
+    }
+
+    function renderMenu() {
+      menuDropdown.innerHTML = `
+        <div class="menu-item insider-item" data-act="insider"><span class="menu-item-icon">💎</span><span class="menu-item-text">Поддержать Vitwiix</span><span class="menu-item-shortcut" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24;">349₽</span></div>
+        <div class="menu-separator"></div>
+        <div class="menu-item" data-act="newtab"><span class="menu-item-icon">➕</span><span class="menu-item-text">Новая вкладка</span></div>
+        <div class="menu-item" data-act="reopen"><span class="menu-item-icon">♻️</span><span class="menu-item-text">Восстановить</span></div>
+        <div class="menu-separator"></div>
+        <div class="menu-item" data-act="history"><span class="menu-item-icon">🕒</span><span class="menu-item-text">История</span></div>
+        <div class="menu-item" data-act="bookmarks"><span class="menu-item-icon">⭐</span><span class="menu-item-text">Закладки</span></div>
+        <div class="menu-item" data-act="downloads"><span class="menu-item-icon">📥</span><span class="menu-item-text">Загрузки</span></div>
+        <div class="menu-separator"></div>
+        <div class="menu-item" data-act="settings"><span class="menu-item-icon">⚙️</span><span class="menu-item-text">Настройки</span></div>
+        <div class="menu-separator"></div>
+        <div class="menu-item" data-act="about"><span class="menu-item-icon">ℹ️</span><span class="menu-item-text">О браузере</span></div>
+        ${isElectron ? '<div class="menu-item" data-act="exit"><span class="menu-item-icon">🚪</span><span class="menu-item-text">Выход</span></div>' : ''}`;
+      menuDropdown.querySelectorAll('.menu-item').forEach(el => el.onclick = () => {
+        const a = el.dataset.act; closeAllDropdowns();
+        if (a === 'insider') openModal('insiderModal');
+        else if (a === 'newtab') createTab();
+        else if (a === 'reopen') reopenClosedTab();
+        else if (a === 'history') toggleDropdown(historyDropdown, renderHistory);
+        else if (a === 'bookmarks') toggleDropdown(bookmarksDropdown, renderBookmarks);
+        else if (a === 'downloads') toggleDropdown(downloadsDropdown, renderDownloads);
+        else if (a === 'settings') { renderSettings(); openModal('settingsModal'); }
+        else if (a === 'about') openModal('aboutModal');
+        else if (a === 'exit') ipcRenderer.send('window-close');
+      });
+    }
+
+    function renderSettings() {
+      document.getElementById('adblockerToggle').checked = settings.adblocker !== false;
+      updateInsiderUI();
+      const seg = document.getElementById('searchEngineGroup'); seg.innerHTML = '';
+      Object.entries(SEARCH_ENGINES).forEach(([key, val]) => {
+        const o = document.createElement('label');
+        o.className = 'radio-option' + (settings.searchEngine === key ? ' selected' : '');
+        o.innerHTML = `<span class="radio-dot"></span><span class="radio-text">${val.name}</span>`;
+        o.onclick = () => { settings.searchEngine = key; saveSettings(); renderSettings(); };
+        seg.appendChild(o);
+      });
+      const cg = document.getElementById('colorGrid'); cg.innerHTML = '';
+      Object.entries(ACCENTS).forEach(([key, val]) => {
+        const sw = document.createElement('div');
+        const isLocked = val.premium && !isInsider;
+        sw.className = 'color-swatch' + (settings.accent === key ? ' selected' : '') + (isLocked ? ' locked' : '') + (val.premium ? ' premium-badge' : '');
+        sw.style.background = `linear-gradient(135deg, ${val.accent}, ${val.a2})`;
+        if (!isLocked) {
+          sw.onclick = () => { settings.accent = key; saveSettings(); applyAccent(key); renderSettings(); };
+        }
+        cg.appendChild(sw);
+      });
+      document.getElementById('useHomepage').checked = !!settings.useHomepage;
+      document.getElementById('homepageUrl').value = settings.homepage || '';
+      document.getElementById('useHomepage').onchange = (e) => { settings.useHomepage = e.target.checked; saveSettings(); };
+      document.getElementById('homepageUrl').oninput = (e) => { settings.homepage = e.target.value.trim(); saveSettings(); };
+      document.getElementById('exportBookmarksBtn').onclick = exportBookmarks;
+      document.getElementById('clearAllBtn').onclick = () => {
+        if (confirm('Удалить ВСЕ данные?')) {
+          [BOOKMARKS_KEY, HISTORY_KEY, DOWNLOADS_KEY, SETTINGS_KEY, INSIDER_KEY, CUSTOM_THEMES_KEY, ACTIVE_THEME_KEY].forEach(k => localStorage.removeItem(k));
+          location.reload();
+        }
+      };
+    }
+
+    function exportBookmarks() {
+      if (bookmarks.length === 0) { alert('Нет закладок'); return; }
+      let html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Закладки Vitwiix</TITLE>\n<H1>Закладки Vitwiix</H1>\n<DL><p>\n`;
+      bookmarks.forEach(b => html += `    <DT><A HREF="${escapeHtml(b.url)}">${escapeHtml(b.title)}</A>\n`);
+      html += `</DL><p>`;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'vitwiix-bookmarks.html';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function showSuggestions(query) {
+      const q = query.trim().toLowerCase();
+      let pool = [...bookmarks.map(b => ({ ...b, src: '⭐' })), ...history.map(h => ({ ...h, src: '🕒' }))];
+      const seen = new Set(); pool = pool.filter(p => { if (seen.has(p.url)) return false; seen.add(p.url); return true; });
+      let list;
+      if (q) list = pool.filter(p => (p.title || '').toLowerCase().includes(q) || (p.url || '').toLowerCase().includes(q)).slice(0, 7);
+      else list = pool.slice(0, 6);
+      if (list.length === 0) { hideSuggestions(); return; }
+      activeSuggestionIndex = -1;
+      suggestionsBox.innerHTML = '';
+      list.forEach((item, i) => {
+        const el = document.createElement('div');
+        el.className = 'suggestion-item';
+        el.innerHTML = `<span class="suggestion-icon">${item.src}</span><div class="suggestion-text"><div class="suggestion-title">${escapeHtml(item.title || item.url)}</div><div class="suggestion-url">${escapeHtml(item.url)}</div></div>`;
+        el.onmousedown = (e) => { e.preventDefault(); urlBar.value = item.url; handleUrlInput(item.url); hideSuggestions(); };
+        suggestionsBox.appendChild(el);
+      });
+      const r = urlBar.getBoundingClientRect();
+      suggestionsBox.style.left = r.left + 'px';
+      suggestionsBox.style.top = (r.bottom + 6) + 'px';
+      suggestionsBox.style.width = r.width + 'px';
+      suggestionsBox.style.display = 'block';
+    }
+    function hideSuggestions() { suggestionsBox.style.display = 'none'; activeSuggestionIndex = -1; }
+
+    urlBar.addEventListener('input', () => showSuggestions(urlBar.value));
+    urlBar.addEventListener('focus', () => showSuggestions(urlBar.value));
+    urlBar.addEventListener('blur', () => setTimeout(hideSuggestions, 120));
+    urlBar.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideSuggestions();
+      else if (e.key === 'Enter') { e.preventDefault(); hideSuggestions(); handleUrlInput(urlBar.value); }
+    });
+
+    function hideContextMenu() { contextMenu.style.display = 'none'; }
+
+    document.addEventListener('click', (e) => {
+      [bookmarksDropdown, historyDropdown, downloadsDropdown, menuDropdown].forEach((d, i) => {
+        const btn = [bookmarksBtn, historyBtn, downloadsBtn, menuBtn][i];
+        if (!d.contains(e.target) && e.target !== btn && !btn.contains(e.target)) d.style.display = 'none';
+      });
+    });
+
+    bookmarksBtn.addEventListener('click', () => toggleDropdown(bookmarksDropdown, renderBookmarks));
+    historyBtn.addEventListener('click', () => toggleDropdown(historyDropdown, renderHistory));
+    downloadsBtn.addEventListener('click', () => toggleDropdown(downloadsDropdown, renderDownloads));
+    menuBtn.addEventListener('click', () => toggleDropdown(menuDropdown, renderMenu));
+
+    newTabBtn.addEventListener('click', () => createTab());
+    backBtn.addEventListener('click', () => { 
+      const t = tabs.find(t => t.id === activeTabId); 
+      if (t && t.webview) {
+        if (isElectron && t.webview.canGoBack()) t.webview.goBack();
+        else if (!isElectron) window.history.back();
+      }
+    });
+    forwardBtn.addEventListener('click', () => { 
+      const t = tabs.find(t => t.id === activeTabId); 
+      if (t && t.webview) {
+        if (isElectron && t.webview.canGoForward()) t.webview.goForward();
+        else if (!isElectron) window.history.forward();
+      }
+    });
+    reloadBtn.addEventListener('click', () => { 
+      const t = tabs.find(t => t.id === activeTabId); 
+      if (t && t.webview) t.webview.reload(); 
+    });
+
+    document.getElementById('adblockerToggle').addEventListener('change', (e) => {
+      settings.adblocker = e.target.checked;
+      saveSettings();
+      if (isElectron) ipcRenderer.send('toggle-adblocker', e.target.checked);
+      window.showToast(e.target.checked ? '✅ Блокировщик включён' : '⚠️ Выключен', e.target.checked ? 'success' : 'error');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'T' || e.key === 't')) { e.preventDefault(); reopenClosedTab(); }
+      else if (e.ctrlKey && e.key === 't') { e.preventDefault(); createTab(); }
+      else if (e.ctrlKey && e.key === 'w') { e.preventDefault(); if (activeTabId) closeTab(activeTabId); }
+      else if (e.ctrlKey && e.key === 'l') { e.preventDefault(); urlBar.focus(); urlBar.select(); }
+      else if ((e.ctrlKey && e.key === 'r') || e.key === 'F5') { e.preventDefault(); const t = tabs.find(t => t.id === activeTabId); if (t && t.webview) t.webview.reload(); }
+      else if (e.ctrlKey && e.key === 'h') { e.preventDefault(); toggleDropdown(historyDropdown, renderHistory); }
+      else if (e.ctrlKey && e.key === 'b') { e.preventDefault(); toggleDropdown(bookmarksDropdown, renderBookmarks); }
+      else if (e.key === 'F11' && isElectron) { e.preventDefault(); ipcRenderer.send('window-toggle-fullscreen'); }
+    });
+
+    requestAnimationFrame(() => { createTab(); });
+
+    (function(){
+      const wrap = document.createElement('div');
+      wrap.className = 'toast-wrap';
+      document.body.appendChild(wrap);
+      window.showToast = function(msg, type){
+        const t = document.createElement('div');
+        t.className = 'toast' + (type ? ' ' + type : '');
+        const icon = type === 'success' ? '✅' : type === 'error' ? '⚠️' : '✨';
+        t.innerHTML = `<span class="toast-icon">${icon}</span><span>${String(msg).replace(/</g,'&lt;')}</span>`;
+        wrap.appendChild(t);
+        setTimeout(() => { t.classList.add('hide'); setTimeout(() => t.remove(), 300); }, 2600);
+      };
+    })();
+
+    // 🔥 Регистрация Service Worker (только в браузере, не в Electron)
+    if (!isElectron && 'serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('✅ SW registered'))
+          .catch(err => console.log('❌ SW failed', err));
+      });
+    }
+  </script>
+</body>
+</html>
